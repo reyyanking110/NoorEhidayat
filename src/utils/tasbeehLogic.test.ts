@@ -113,3 +113,14 @@ test('getSyncedVerseIndex highlights matching Arabic segment at current audio ti
   assert.equal(getSyncedVerseIndex(31.2, verses), 1);
   assert.equal(getSyncedVerseIndex(250.0, verses), 3);
 });
+
+test('strand crosses both ends with exactly one bead moving for every count', async () => {
+  const { getStrandPosition } = await import('./tasbeehLogic');
+  for (const size of [10, 33, 99, 100]) {
+    for (let count = 0; count < size * 3; count++) {
+      const before = getTasbeehBeadPositions(size, getStrandPosition(count, size));
+      const after = getTasbeehBeadPositions(size, getStrandPosition(count + 1, size));
+      assert.equal(before.beads.filter((bead, index) => bead.slot !== after.beads[index].slot).length, 1);
+    }
+  }
+});

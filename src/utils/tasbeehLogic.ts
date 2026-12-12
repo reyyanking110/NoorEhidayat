@@ -174,6 +174,14 @@ export function getTasbeehBeadPositions(
   };
 }
 
+/** Position of the gap on a reusable strand. At either end the direction
+ * reverses, so crossing a cycle boundary never teleports the other beads. */
+export function getStrandPosition(count: number, beadCount: number): number {
+  const size = Math.max(1, Math.floor(beadCount));
+  const position = Math.max(0, Math.floor(count)) % (size * 2);
+  return position <= size ? position : size * 2 - position;
+}
+
 export function formatAudioTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
   const whole = Math.floor(seconds);
