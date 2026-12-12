@@ -234,6 +234,7 @@ export interface TasbeehStoredState {
   soundEnabled?: boolean;
   vibrationEnabled?: boolean;
   isPaused?: boolean;
+  beadMode?: TasbeehBeadMode;
   fatimahRingView?: 'stage' | 'full100';
 }
 

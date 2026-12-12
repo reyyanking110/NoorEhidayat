@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/readme/noor-hero.gif" alt="Noor-e-Hidayat — a Shia Islamic companion for faith, reflection and daily devotion, with a rotating geometric ornament" width="100%">
+  <img src="docs/readme/noor-hero.gif" alt="Noor-e-Hidayat — a Shia Islamic companion for faith, reflection and daily devotion, with an emerald-green misbaha and tassel in gentle perspective motion" width="100%">
 </div>
 
 <br>
@@ -34,7 +34,7 @@ Noor-e-Hidayat is a Shia Ithna Ashari Islamic companion bringing everyday devoti
 
 ### Tasbeeh
 
-A digital counter with individual beads, devotional presets and progress by stage. Counts are saved per preset, with undo, reset confirmation, and optional sound and vibration where supported. The current 33-bead visual reverses direction at each end; it is not yet a continuously forward-moving simulation.
+A circular digital misbaha with 33, 34, 99 or 100 individual beads, devotional presets and progress by stage. Each count advances one bead into the gap; the selected strand and counts are saved locally. Undo, reset confirmation, pause, strand rounds and optional sound and vibration are included where supported.
 
 ### Quran
 
@@ -120,7 +120,7 @@ docs/readme/      README artwork
 | Area | Status |
 | :--- | :--- |
 | Web application | **Implemented** — React application with a PWA configuration and local persistence. |
-| Tasbeeh | **Implemented, refinement pending** — counter and feedback controls are present; the bead strand reverses at its ends. |
+| Tasbeeh | **Implemented** — selectable circular bead strand, counter and feedback controls; real-device haptic and audio behaviour depends on platform support. |
 | Quran, Duas, Ziyarat & Amaal | **Available, audit pending** — content and source/audio provenance need independent verification. |
 | Prayer reminders | **Foreground only** — page-timer based; browser restrictions can interrupt delivery. |
 | Najaf azaan | **Pending** — no source-verified recording is bundled. |

@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Plus, RotateCcw } from 'lucide-react';
-import type { AppPreferences, Language, TasbeehStoredState } from '../types';
+import type { AppPreferences, Language, TasbeehBeadMode, TasbeehStoredState } from '../types';
 import type { Translations } from '../utils/i18n';
 import { TASBEEH_PRESETS } from '../data/tasbeeh';
-import { getTasbeehStageProgress, incrementTasbeehCount, decrementTasbeehCount, getTasbeehBeadPositions, getStrandPosition } from '../utils/tasbeehLogic';
+import { getTasbeehStageProgress, incrementTasbeehCount, decrementTasbeehCount } from '../utils/tasbeehLogic';
 import { ArabicAudioPlayer } from './ArabicAudioPlayer';
+import { Misbaha } from './Misbaha';
 
 interface TasbeehModuleProps {
   t: Translations;
@@ -37,11 +38,12 @@ export const TasbeehModule: React.FC<TasbeehModuleProps> = ({
   );
 
   const labels = language === 'ur'
-    ? { undo: 'واپس', sound: 'آواز', vibration: 'وائبریشن', confirm: 'کیا آپ یہ شمار صفر کرنا چاہتے ہیں؟' }
+    ? { undo: 'واپس', sound: 'آواز', vibration: 'وائبریشن', confirm: 'کیا آپ یہ شمار صفر کرنا چاہتے ہیں؟', beads: 'دانوں کی تعداد', rounds: 'مکمل چکر', pause: 'وقفہ', resume: 'دوبارہ شروع', paused: 'شمار رکا ہوا ہے' }
     : language === 'ar'
-    ? { undo: 'تراجع', sound: 'الصوت', vibration: 'الاهتزاز', confirm: 'هل تريد تصفير هذا العداد؟' }
-    : { undo: 'Undo', sound: 'Sound', vibration: 'Vibration', confirm: 'Reset this counter to zero?' };
-  const strand = getTasbeehBeadPositions(33, getStrandPosition(count, 33));
+    ? { undo: 'تراجع', sound: 'الصوت', vibration: 'الاهتزاز', confirm: 'هل تريد تصفير هذا العداد؟', beads: 'عدد الحبات', rounds: 'الدورات المكتملة', pause: 'إيقاف مؤقت', resume: 'متابعة', paused: 'العد متوقف' }
+    : { undo: 'Undo', sound: 'Bead sound', vibration: 'Vibration', confirm: 'Reset this counter to zero?', beads: 'Strand beads', rounds: 'Strand rounds', pause: 'Pause', resume: 'Resume', paused: 'Counting paused' };
+  const beadMode = ([33, 34, 99, 100] as const).find((mode) => mode === tasbeehState.beadMode) ?? 33;
+  const isPaused = !!tasbeehState.isPaused;
 
   const currentStage = activePreset.stages[progress.currentStageIndex] ?? activePreset.stages[0];
 
@@ -54,7 +56,9 @@ export const TasbeehModule: React.FC<TasbeehModuleProps> = ({
   };
 
   const handleCountTap = () => {
+    if (isPaused) return;
     onUpdateTasbeehState((prev) => {
+      if (prev.isPaused) return prev;
       const presetId = prev.activePresetId || activePreset.id;
       const currentVal = prev.counts[presetId] ?? 0;
       return {
@@ -70,12 +74,14 @@ export const TasbeehModule: React.FC<TasbeehModuleProps> = ({
         const context = new AudioContext();
         const oscillator = context.createOscillator();
         const gain = context.createGain();
-        oscillator.frequency.value = 620;
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(1250, context.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(480, context.currentTime + 0.035);
         gain.gain.setValueAtTime(0.035, context.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.035);
         oscillator.connect(gain).connect(context.destination);
         oscillator.start();
-        oscillator.stop(context.currentTime + 0.06);
+        oscillator.stop(context.currentTime + 0.035);
         oscillator.onended = () => void context.close();
       } catch { /* Audio feedback is optional. */ }
     }
@@ -207,28 +213,20 @@ export const TasbeehModule: React.FC<TasbeehModuleProps> = ({
               {currentStage.transliteration}
             </div>
 
-            <svg viewBox="0 0 240 240" className="w-full max-w-[220px]" aria-hidden="true">
-              <defs>
-                <radialGradient id="beadGold" cx="30%" cy="25%">
-                  <stop offset="0%" stopColor="#ffe2a0" />
-                  <stop offset="55%" stopColor="#b5893e" />
-                  <stop offset="100%" stopColor="#523815" />
-                </radialGradient>
-                <radialGradient id="beadDark" cx="30%" cy="25%">
-                  <stop offset="0%" stopColor="#c3aa7d" />
-                  <stop offset="55%" stopColor="#695439" />
-                  <stop offset="100%" stopColor="#30291f" />
-                </radialGradient>
-              </defs>
-              <circle cx="120" cy="120" r="91" fill="none" stroke="var(--accent-gold)" strokeOpacity=".35" strokeWidth="2" />
-              {strand.beads.map((bead) => {
-                const radians = (bead.angleDeg - 90) * Math.PI / 180;
-                return <circle key={bead.index} cx={120 + 91 * Math.cos(radians)} cy={120 + 91 * Math.sin(radians)} r="6.5"
-                  fill={bead.state === 'uncounted' ? 'url(#beadDark)' : 'url(#beadGold)'}
-                  stroke="#876b39" strokeWidth=".7" className="transition-all duration-150" />;
-              })}
-              <ellipse cx="120" cy="23" rx="5" ry="10" fill="url(#beadGold)" />
-            </svg>
+            <Misbaha beadMode={beadMode} count={count} disabled={isPaused} label={t.tasbeeh.tapToCount} onCount={handleCountTap} />
+            <div className="w-full max-w-[300px] space-y-2">
+              <div className="text-xs text-[var(--text-secondary)]">{labels.beads}</div>
+              <div className="flex justify-center gap-2" role="group" aria-label={labels.beads}>
+                {([33, 34, 99, 100] as TasbeehBeadMode[]).map((mode) => (
+                  <button key={mode} type="button" aria-pressed={beadMode === mode}
+                    onClick={() => onUpdateTasbeehState((prev) => ({ ...prev, beadMode: mode }))}
+                    className={`min-w-[48px] min-h-[44px] rounded-xl border text-xs font-semibold tabular-nums ${beadMode === mode ? 'border-[var(--accent-gold)] text-[var(--accent-gold)] bg-[var(--bg-elevated)]' : 'border-[var(--border-hairline)] text-[var(--text-secondary)] bg-[var(--bg-secondary)]'}`}>
+                    {mode}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs tabular-nums text-[var(--text-secondary)]">{labels.rounds}: {Math.floor(count / beadMode)}</p>
+            </div>
 
             <div className="w-full max-w-[260px] space-y-2">
               <div
@@ -265,12 +263,20 @@ export const TasbeehModule: React.FC<TasbeehModuleProps> = ({
             <button
               type="button"
               onClick={handleCountTap}
-              className="w-full min-h-[56px] rounded-2xl bg-[var(--accent-gold)] text-[#07111F] text-base font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all"
+              disabled={isPaused}
+              className="disabled:opacity-50 disabled:cursor-not-allowed w-full min-h-[56px] rounded-2xl bg-[var(--accent-gold)] text-[#07111F] text-base font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all"
             >
               <Plus className="w-5 h-5" />
               <span>{t.tasbeeh.tapToCount}</span>
             </button>
 
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" aria-pressed={isPaused} onClick={() => onUpdateTasbeehState((prev) => ({ ...prev, isPaused: !prev.isPaused }))}
+                className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-xs font-medium text-[var(--text-secondary)]">
+                {isPaused ? labels.resume : labels.pause}
+              </button>
+              {isPaused && <span className="text-xs text-[var(--text-muted)]" role="status">{labels.paused}</span>}
+            </div>
             <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
               <label className="flex items-center gap-2 min-h-[44px] cursor-pointer"><input type="checkbox" className="accent-[#C9A65B]" checked={tasbeehState.vibrationEnabled !== false} onChange={(e) => onUpdateTasbeehState((prev) => ({ ...prev, vibrationEnabled: e.target.checked }))} />{labels.vibration}</label>
               <label className="flex items-center gap-2 min-h-[44px] cursor-pointer"><input type="checkbox" className="accent-[#C9A65B]" checked={!!tasbeehState.soundEnabled} onChange={(e) => onUpdateTasbeehState((prev) => ({ ...prev, soundEnabled: e.target.checked }))} />{labels.sound}</label>
