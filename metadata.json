@@ -1,0 +1,6 @@
+{
+  "name": "Noor-e-Hidayat",
+  "description": "A refined Shia Ithna Ashari Islamic companion for Fiqh-e-Jafariya prayer timings, Holy Quran, Duas, Ziyarat, Amaal, and Islamic calendar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
