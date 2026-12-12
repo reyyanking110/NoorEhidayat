@@ -440,8 +440,8 @@ const EN: Translations = {
     uploadCustom: 'Import Custom Azaan Audio (.mp3 / .wav)',
     customAudioHelp: 'To honor copyright, built-in chimes are original royalty-free acoustic tones. You may import your own Shia Muazzin Azaan recording locally into IndexedDB.',
     architectureTitle: 'Web vs. Native Android Alarm Capabilities',
-    architectureWeb: 'In a web browser or PWA, Web Notifications and HTML5 audio fire reliably while the app tab or service worker is active.',
-    architectureAndroid: 'When packaged as a native Android APK (com.noorehidayat.app) via Capacitor, exact background wakeups use Android AlarmManager & Capacitor LocalNotifications even when the screen is locked.',
+    architectureWeb: 'Prayer reminders are checked only while this page is running. Background tabs may be suspended, and audio playback may be blocked by the browser.',
+    architectureAndroid: 'Android background scheduling is not implemented. Installing or packaging this web app does not currently guarantee alarms when the app is closed or the screen is locked.',
   },
   audio: {
     recitationHeading: 'Authentic Arabic Recitation',
@@ -692,8 +692,8 @@ const UR: Translations = {
     uploadCustom: 'اپنی اذان کی آڈیو فائل شامل کریں (.mp3 / .wav)',
     customAudioHelp: 'کاپی رائٹ کے احترام میں ایپ میں شامل آوازیں غیر کاپی رائٹ دھنیں ہیں۔ آپ اپنی پسندیدہ شیعہ اذان مقامی طور پر محفوظ کر سکتے ہیں۔',
     architectureTitle: 'ویب بمقابلہ اینڈرائیڈ ایپ صلاحیت',
-    architectureWeb: 'ویب براؤزر میں الارم اور آڈیو اس وقت بجتی ہے جب ٹیب یا سروس ورکر فعال ہو۔',
-    architectureAndroid: 'اینڈرائیڈ APK (com.noorehidayat.app) میں Capacitor LocalNotifications اسکرین بند ہونے پر بھی پس منظر میں اذان چلاتا ہے۔',
+    architectureWeb: 'نماز کی یاددہانی صرف صفحہ چلنے کے دوران چیک ہوتی ہے۔ براؤزر پس منظر میں صفحہ یا آڈیو روک سکتا ہے۔',
+    architectureAndroid: 'اینڈرائیڈ میں پس منظر کے الارم ابھی نافذ نہیں کیے گئے؛ بند ایپ یا لاک اسکرین پر الارم کی ضمانت نہیں۔',
   },
   audio: {
     recitationHeading: 'مستند عربی تلاوت',
@@ -944,8 +944,8 @@ const AR: Translations = {
     uploadCustom: 'استيراد ملف أذان خاص (.mp3 / .wav)',
     customAudioHelp: 'احتراماً لحقوق الملكية، النغمات المدمجة أصلية وخالية من الحقوق. يمكنك استيراد تسجيل الأذان الشيعي الخاص بك محلياً.',
     architectureTitle: 'إشعارات الويب مقابل تطبيق أندرويد',
-    architectureWeb: 'في المتصفح تعمل التنبيهات الصوتية طالما كانت الصفحة أو عامل الخدمة نشطاً.',
-    architectureAndroid: 'عند التصدير لتطبيق أندرويد (com.noorehidayat.app) عبر Capacitor يتم جدولة المنبهات في الخلفية بشكل كامل.',
+    architectureWeb: 'يتم فحص التنبيهات أثناء تشغيل الصفحة فقط، وقد يوقف المتصفح الصفحة أو الصوت في الخلفية.',
+    architectureAndroid: 'جدولة التنبيهات في خلفية أندرويد غير مطبقة حالياً، ولا يُضمن التنبيه عند إغلاق التطبيق أو قفل الشاشة.',
   },
   audio: {
     recitationHeading: 'التلاوة العربية الموثقة',

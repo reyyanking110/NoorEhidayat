@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Search } from 'lucide-react';
-import type { AmaalCategory, Language } from '../types';
+import type { Language } from '../types';
 import type { Translations } from '../utils/i18n';
 import { AMAAL_ITEMS } from '../data/amaal';
 
@@ -11,7 +11,7 @@ interface AmaalModuleProps {
   onToggleCompleted: (id: string) => void;
 }
 
-const CATEGORIES: ('all' | AmaalCategory)[] = [
+const CATEGORIES = [
   'all',
   'daily',
   'friday',
@@ -21,7 +21,7 @@ const CATEGORIES: ('all' | AmaalCategory)[] = [
   'muharram',
   'arbaeen',
   'special',
-];
+] as const;
 
 export const AmaalModule: React.FC<AmaalModuleProps> = ({
   t,
@@ -29,7 +29,7 @@ export const AmaalModule: React.FC<AmaalModuleProps> = ({
   completedIds,
   onToggleCompleted,
 }) => {
-  const [category, setCategory] = useState<'all' | AmaalCategory>('all');
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('all');
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -107,7 +107,7 @@ export const AmaalModule: React.FC<AmaalModuleProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-medium text-[var(--accent-gold)]">
-                      {t.amaal.categories[item.category]} · {item.sourceRef}
+                      {t.amaal.categories[item.category as keyof typeof t.amaal.categories] ?? item.category.replaceAll('_', ' ')} · {item.sourceRef}
                     </div>
                     <h2 className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
                       {language === 'ar'
