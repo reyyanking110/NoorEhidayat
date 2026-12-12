@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/readme/noor-hero.gif" alt="Noor-e-Hidayat — a Shia Islamic companion for faith, reflection and daily devotion, with a rotating geometric ornament" width="100%">
+  <img src="docs/readme/noor-hero.gif" alt="Noor-e-Hidayat — a Shia Islamic companion for faith, reflection and daily devotion, with an emerald-green misbaha and tassel in gentle perspective motion" width="100%">
 </div>
 
 <br>
