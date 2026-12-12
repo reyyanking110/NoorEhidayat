@@ -124,3 +124,23 @@ test('strand crosses both ends with exactly one bead moving for every count', as
     }
   }
 });
+
+test('closed strand moves exactly the next bead into the gap across multiple rounds', async () => {
+  const { getCircularStrand } = await import('./tasbeehLogic');
+  for (const size of [33, 34, 99, 100]) {
+    for (let count = 0; count < size * 4 + 1; count++) {
+      const before = getCircularStrand(size, count);
+      const after = getCircularStrand(size, count + 1);
+      assert.equal(before.beads.length, size);
+      assert.equal(new Set(before.beads.map((bead) => bead.slot)).size, size);
+      assert.ok(before.beads.every((bead) => bead.slot !== before.gapSlot));
+      const moved = before.beads.filter((bead, i) => bead.slot !== after.beads[i].slot);
+      assert.equal(moved.length, 1);
+      assert.equal(moved[0].index, count % size);
+      assert.equal(after.beads[moved[0].index].slot, before.gapSlot);
+      assert.equal((moved[0].slot - after.beads[moved[0].index].slot + size + 1) % (size + 1), 1);
+      assert.equal(after.rounds, Math.floor((count + 1) / size));
+      assert.deepEqual(getCircularStrand(size, count), before); // reconstructable after reload and undo
+    }
+  }
+});

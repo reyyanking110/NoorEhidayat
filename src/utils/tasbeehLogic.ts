@@ -174,6 +174,22 @@ export function getTasbeehBeadPositions(
   };
 }
 
+/** A closed strand with one thumb gap. Each increment moves the next bead
+ * into the preceding gap, including across the end of each round. */
+export function getCircularStrand(beadCount: number, count: number) {
+  const size = Math.max(1, Math.floor(beadCount));
+  const total = Math.max(0, Math.floor(count));
+  const slots = size + 1;
+  const separators = new Set(getTasbeehSeparatorIndices(size));
+  const beads = Array.from({ length: size }, (_, index) => {
+    const advances = Math.max(0, Math.floor((total + size - 1 - index) / size));
+    const slot = ((index + 1 - advances) % slots + slots) % slots;
+    return { index, slot, separator: separators.has(index + 1) };
+  });
+  const gapSlot = ((-Math.floor(total / size) + total % size) % slots + slots) % slots;
+  return { beads, gapSlot, rounds: Math.floor(total / size) };
+}
+
 /** Position of the gap on a reusable strand. At either end the direction
  * reverses, so crossing a cycle boundary never teleports the other beads. */
 export function getStrandPosition(count: number, beadCount: number): number {
